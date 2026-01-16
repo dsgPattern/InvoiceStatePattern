@@ -1,6 +1,15 @@
 
 package com.example.invoice;
-
+/// Violates SRP (Single Responsibility Principle)
+/// Invoice responsibilities:
+///
+///     data modeling
+///     validation
+///     business rules
+///     state transitions
+///     error handling
+///
+/// That’s too many reasons to change.
 public class Invoice {
 
     private Status status = Status.DRAFT;
