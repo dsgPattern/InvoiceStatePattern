@@ -15,5 +15,8 @@ public class Main {
 
         inv.pay();
         System.out.println(inv.status()); // PAID
+
+        inv.reject("whatever reason");
+        System.out.println(inv.status()); // PAID
     }
 }

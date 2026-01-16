@@ -1,60 +1,23 @@
 
 package com.example.invoice;
-/// Violates SRP (Single Responsibility Principle)
-/// Invoice responsibilities:
-///
-///     data modeling
-///     validation
-///     business rules
-///     state transitions
-///     error handling
-///
-/// That’s too many reasons to change.
-public class Invoice {
 
-    private Status status = Status.DRAFT;
+public class Invoice {
+    private InvoiceState state = new DraftState();
     private double amount;
     private String description;
 
-    public String status() { return status.name(); }
+    void setState(InvoiceState state) { this.state = state; }
 
-    public void edit(String desc, double amt) {
-        switch (status) {
-            case DRAFT, SUBMITTED, APPROVED -> {
-                this.description = desc;
-                this.amount = amt;
-                // If edited after SUBMITTED or APPROVED, return to DRAFT for re-approval
-                if (status != Status.DRAFT) status = Status.DRAFT;
-            }
-            default -> throw new IllegalStateException("edit not allowed in " + status);
-        }
-    }
+    // delegates to state
+    public void edit(String desc, double amt) { state.edit(this, desc, amt); }
+    public void submit() { state.submit(this); }
+    public void approve() { state.approve(this); }
+    public void reject(String reason) { state.reject(this, reason); }
+    public void pay() { state.pay(this); }
 
-    public void submit() {
-        switch (status) {
-            case DRAFT -> status = Status.SUBMITTED;
-            default -> throw new IllegalStateException("submit not allowed in " + status);
-        }
-    }
+    public String status() { return state.name(); }
 
-    public void approve() {
-        switch (status) {
-            case SUBMITTED -> status = Status.APPROVED;
-            default -> throw new IllegalStateException("approve not allowed in " + status);
-        }
-    }
-
-    public void reject(String reason) {
-        switch (status) {
-            case SUBMITTED -> status = Status.REJECTED;
-            default -> throw new IllegalStateException("reject not allowed in " + status);
-        }
-    }
-
-    public void pay() {
-        switch (status) {
-            case APPROVED -> status = Status.PAID;
-            default -> throw new IllegalStateException("pay not allowed in " + status);
-        }
-    }
+    // package-private setters for states
+    void setDescription(String desc) { this.description = desc; }
+    void setAmount(double amt) { this.amount = amt; }
 }
